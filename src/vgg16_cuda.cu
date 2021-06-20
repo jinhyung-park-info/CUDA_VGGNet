@@ -29,7 +29,7 @@ __global__ void gpu_pad(float* input, float* input_padded, int B, int C, int H, 
         // Set output with max value
         int output_index = (batch * C + i) * (H_OUT * W_OUT) + (row + P) * W_OUT + (col + P);
         input_padded[output_index] = input[input_base];
-        __syncthreads();
+        
     }
 
     __syncthreads();
@@ -67,7 +67,7 @@ __global__ void gpu_conv(float* input, float* output, float* weight,
             }
         }
       output[output_index] = local_sum;
-        __syncthreads();
+      __syncthreads();
     }
 
     __syncthreads();
@@ -107,8 +107,6 @@ __global__ void gpu_pool(float* input, float* output, int B, int C, int H, int W
 
         // Init values
         int input_base = b * (C * H * W) + c * (H * W) + row * (W) + col;
-        int max_sh = 0;
-        int max_sw = 0;
         float max_val = -3.40282e+38;
         // Find maximum
         for (int sh = 0; sh < scale; sh++) {
@@ -116,8 +114,6 @@ __global__ void gpu_pool(float* input, float* output, int B, int C, int H, int W
                 float val = input[input_base + sh * (W) + sw];
                 if (val - max_val > 1.19209e-007) {
                     max_val = val;
-                    max_sh = sh;
-                    max_sw = sw;
                 }
             }
         }
@@ -151,7 +147,7 @@ __global__ void gpu_fc(float* input, float* output, float* weight, float* bias, 
 
 void vgg16_cuda::predict(int batch) {
 
-    gpu_normalize<<<1, 1>>>(d_image, d_input, input_size, input_channel);   
+    gpu_normalize<<<1, 1>>>(d_image, d_input, input_size, batch, input_channel);   
     dim3 dimGrid1_1(1, 1, batch); // (1, 1, 3 * 128)
     dim3 dimBlock1_1(input_size, input_size, 1);  // (32, 32, 1)
     gpu_pad<<<dimGrid1_1, dimBlock1_1>>>(d_input, d_input_padded, batch, input_channel, input_size, input_size, conv1_1_padding_size);

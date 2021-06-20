@@ -97,27 +97,27 @@ int main(int argc, char** argv) {
     }
   }
 
-  // int predict_cpu[batch]; // if you want to test the code below, uncomment this line and comment hard-coded result.
-  // vgg16_cpu* net_cpu = new vgg16_cpu(batch);
-  // {
-  //   // Start cuda timer
-  //   cudaEvent_t start, stop;
-  //   float cudaElapsedTime;
-  //   cudaEventCreate(&start);
-  //   cudaEventCreate(&stop);
-  //   cudaEventRecord(start, 0);
-  //   // Predict image with CPU
-  //   net_cpu->load_parameters(parameter_path);
-  //   net_cpu->predict(image, batch); 
-  //   // Stop cuda timer
-  //   cudaEventRecord(stop, 0);
-  //   cudaEventSynchronize(stop);
-  //   cudaEventElapsedTime(&cudaElapsedTime, start, stop);
-  //   std::cout << "[INFO] CPU  elapsed time is " << cudaElapsedTime << " msec"
-  //             << std::endl;
-  // }
-  // net_cpu->classify(predict_cpu, batch);  // softmax left out from time checks
-  // delete net_cpu;
+//   int predict_cpu[batch]; // if you want to test the code below, uncomment this line and comment hard-coded result.
+//   vgg16_cpu* net_cpu = new vgg16_cpu(batch);
+//   {
+//     // Start cuda timer
+//     cudaEvent_t start, stop;
+//     float cudaElapsedTime;
+//     cudaEventCreate(&start);
+//     cudaEventCreate(&stop);
+//     cudaEventRecord(start, 0);
+     // Predict image with CPU
+//     net_cpu->load_parameters(parameter_path);
+//     net_cpu->predict(image, batch); 
+     // Stop cuda timer
+ //    cudaEventRecord(stop, 0);
+ //    cudaEventSynchronize(stop);
+ //    cudaEventElapsedTime(&cudaElapsedTime, start, stop);
+ //    std::cout << "[INFO] CPU  elapsed time is " << cudaElapsedTime << " msec"
+ //              << std::endl;
+ //  }
+ //  net_cpu->classify(predict_cpu, batch);  // softmax left out from time checks
+ //  delete net_cpu;
   
   // Predict with CUDA
   int predict_cuda[batch];
