@@ -199,7 +199,7 @@ void vgg16_cuda::predict(int batch) {
 
     dim3 dimGrid1_1(1, 1, batch); // (1, 1, 3 * 128)
     dim3 dimBlock1_1(input_size, input_size, 1);  // (32, 32, 1)
-    serial_normalize<<<dimGrid1_1, dimBlock1_1>>>(d_image, d_input, input_size, batch, input_channel);
+    serial_normalize<<<1, 1>>>(d_image, d_input, input_size, batch, input_channel);
     //gpu_normalize<<<dimGrid1_1, dimBlock1_1>>>(d_image, d_input, input_size, input_channel);   
     gpu_pad<<<dimGrid1_1, dimBlock1_1>>>(d_input, d_input_padded, batch, input_channel, input_size, input_size, conv1_1_padding_size);
 
@@ -477,6 +477,7 @@ void vgg16_cuda::prepare_device_memory(uint8_t* image) {
 
 
   cudaMalloc((void**)&d_output, sizeof(float) * batch * output_size);
+  cudaMalloc((void**)&d_predict_cuda, sizeof(int) * batch);
 
   // Copy Parameters
   //////////BLOCK 1/////////////////////////////////
@@ -670,8 +671,8 @@ vgg16_cuda::~vgg16_cuda() {
  
   cudaFree(d_output);     
   printf("========= Output Freed ==========\n"); 
-  //cudaFree(d_predict_cuda);   
-  //printf("========= D_predict Freed ==========\n"); 
+  cudaFree(d_predict_cuda);   
+  printf("========= D_predict Freed ==========\n"); 
 }
 
 __global__ void serial_relu(float* feature_map, int size) {
@@ -752,7 +753,7 @@ __global__ void serial_normalize(const uint8_t* const image, float* input, int i
     }
 
     for (int i = 0; i < 128; i++) {
-        printf("Batch %d s first pixel value : %f\n", i, input[i * input_size * input_size * input_channel]);
+        printf("Batch %d s first pixel value : %f\n", i, input[i * input_size * input_size * num_input_channels]);
     }
 }
 
