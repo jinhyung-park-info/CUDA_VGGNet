@@ -65,7 +65,7 @@ __global__ void gpu_conv(float* input, float* output, float* weight,
                 }
             }
         }
-      __syncthreads();
+	__syncthreads();
     }
 
     __syncthreads();
@@ -83,7 +83,7 @@ __global__ void gpu_relu(float* feature_map, int size, int num_channels) {
         if (feature_map[idx] < 0.0) {
             feature_map[idx] = 0.0;
         }
-        __syncthreads();
+	__syncthreads();
     }
 
     __syncthreads();
@@ -135,7 +135,7 @@ __global__ void gpu_fc(float* input, float* output, float* weight, float* bias, 
     int idx = batch * OC + col;
     output[idx] = bias[col];
     __syncthreads();
-
+    
     for (int ic = 0; ic < IC; ic++) {
         output[idx] += weight[col * IC + ic] * input[batch * IC + ic];
     }
