@@ -44,7 +44,6 @@ __global__ void gpu_conv(float* input, float* output, float* weight,
     int b = blockIdx.z;
     int h = blockIdx.y * blockDim.y + threadIdx.y;
     int w = blockIdx.x * blockDim.x + threadIdx.x;
-    int local_sum = 0;
 
     // Initialize variable
     int H_OUT = H - (K - 1);
@@ -53,7 +52,7 @@ __global__ void gpu_conv(float* input, float* output, float* weight,
     // Convolution
     for (int oc = 0; oc < OC; oc++) {      // Output Channel
         int output_index = b * (OC * H_OUT * W_OUT) + oc * (H_OUT * W_OUT) + h * W_OUT + w;
-      local_sum = bias[oc];
+        output[output_index] = bias[oc];
 
         for (int ic = 0; ic < IC; ic++) {
             int input_base = b * (IC * H * W) + ic * (H * W) + h * (W) + w;
@@ -62,11 +61,10 @@ __global__ void gpu_conv(float* input, float* output, float* weight,
             for (int kh = 0; kh < K; kh++) {
                 for (int kw = 0; kw < K; kw++) {
                     float val = input[input_base + kh * (W) + kw] * weight[kernel_base + kh * (K) + kw];
-                    local_sum += val;
+                    output[output_index] += val;
                 }
             }
         }
-      output[output_index] = local_sum;
       __syncthreads();
     }
 
@@ -135,13 +133,13 @@ __global__ void gpu_fc(float* input, float* output, float* weight, float* bias, 
     int col = threadIdx.x;
     
     int idx = batch * OC + col;
-    int local_sum = bias[col];
+    output[idx] = bias[col];
     __syncthreads();
 
     for (int ic = 0; ic < IC; ic++) {
-        local_sum += weight[col * IC + ic] * input[batch * IC + ic];
+        output[idx] += weight[col * IC + ic] * input[batch * IC + ic];
     }
-    output[idx] = local_sum;
+
     __syncthreads();
 }
 
