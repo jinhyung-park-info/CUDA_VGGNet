@@ -84,7 +84,18 @@ int main(int argc, char** argv) {
   // Predict image with CPU
  
     // hard-coded result of code below.
-  int predict_cpu[batch] = {3,8,8,0,6,9,1,2,3,1,0,9,5,7,9,8,5,7,8,6,9,9,4,9,4,2,9,0,9,6,6,5,9,3,9,9,4,1,9,5,4,6,5,6,0,9,3,9,7,9,9,8,9,3,8,8,7,3,3,3,7,3,9,3,6,9,1,2,3,9,9,6,8,8,0,2,9,3,3,8,8,1,1,7,2,9,9,9,8,9,0,9,8,6,4,3,6,0,0,7,4,5,6,3,1,1,9,6,8,7,9,0,2,2,1,3,0,4,2,7,8,3,1,2,8,8,8,3};
+  int predict_cpu[batch];
+
+  if (batch == 128) {
+      int hardcoded[128] = {3,8,8,0,6,9,1,2,3,1,0,9,5,7,9,8,5,7,8,6,9,9,4,9,4,2,9,0,9,6,6,5,9,3,9,9,4,1,9,5,4,6,5,6,0,9,3,9,7,9,9,8,9,3,8,8,7,3,3,3,7,3,9,3,6,9,1,2,3,9,9,6,8,8,0,2,9,3,3,8,8,1,1,7,2,9,9,9,8,9,0,9,8,6,4,3,6,0,0,7,4,5,6,3,1,1,9,6,8,7,9,0,2,2,1,3,0,4,2,7,8,3,1,2,8,8,8,3};
+      for (int i = 0; i < 128; i++) {
+	      predict_cpu[i] = hardcoded[i];
+      }
+  } else {
+    for (int i = 0; i < batch; i++) {
+     predict_cpu[i] = 0;
+    }
+  }
 
   // int predict_cpu[batch]; // if you want to test the code below, uncomment this line and comment hard-coded result.
   // vgg16_cpu* net_cpu = new vgg16_cpu(batch);

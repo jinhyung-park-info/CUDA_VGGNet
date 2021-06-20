@@ -52,10 +52,6 @@ __global__ void gpu_normalize(const uint8_t* const image, float* input, int inpu
         input[i] = image[i] / max_int;       // transforms.ToTensor();
         input[i] = (input[i] - mean) / var;  // transforms.Normalize();
     }
-
-    for (int i = 0; i < 128; i++) {
-        printf("Batch %d s first pixel value : %f\n", i, input[i * input_size * input_size * num_input_channels]);
-    }
 }
 
 __global__ void gpu_pad(float* input, float* input_padded, int B, int C, int H, int W, int P) {
